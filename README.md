@@ -1,13 +1,14 @@
 # flag-janitor
 
-An agent that hunts stale Flagsmith feature flags and cleans them up **with a
-human approving every change**. Built for Toggle Wars (WeMakeDevs × Flagsmith),
+An agent that hunts stale Flagsmith feature flags and cleans them up **only
+after the plan is approved**: the apply step refuses to run unless `plan.json`
+carries an explicit approval. Built for Toggle Wars (WeMakeDevs × Flagsmith),
 Track 02: AI Agents and Feature Flags.
 
 Stale flags are quiet tech debt: a flag that has been on for everyone for months
 still costs a branch on every read, and a flag that is off everywhere leaves a
 dead code path nobody dares to delete. flag-janitor finds both, shows you exactly
-what it wants to change, and only acts after you say yes.
+what it wants to change, and only acts when the plan file is marked approved.
 
 ## What it does
 
@@ -52,5 +53,11 @@ app see `examples/demo-app/`.
 
 `examples/demo-app/` is a tiny shop page with three flags in the demo Flagsmith
 project: one fully rolled out, one dead, one mid-experiment. The demo video shows
-scan → plan → human approval → PR, and the mid-experiment flag being correctly
-left alone.
+scan → plan → approval → PR, and the mid-experiment flag being correctly
+left alone. The approval in the recording is simulated and labeled as such on
+screen; in real use a human reviewer edits `plan.json`.
+
+## Known limitations (prototype)
+
+- **Flag age is best-effort.** When the audit log has no usable history for a flag, age is unknown and the classifier treats the flag as eligible for review. Unknown age is NOT evidence of staleness: the verdict still rests on cross-environment state, and the approval gate is where a person rejects a false positive. A production version would treat unknown age as "too new to judge" instead.
+- Code rewriting is conservative by design: only direct Flagsmith SDK calls are rewritten; everything else is listed in the PR body for a human.
